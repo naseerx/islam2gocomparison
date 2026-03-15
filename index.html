@@ -1,0 +1,790 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>Firebase vs Custom API — Islam2Go</title>
+  <style>
+    :root {
+      --green:   #1db954;
+      --green-light: #e8f8ee;
+      --red:     #e53e3e;
+      --red-light: #fff5f5;
+      --yellow:  #d69e2e;
+      --yellow-light: #fffff0;
+      --blue:    #3182ce;
+      --blue-light: #ebf8ff;
+      --gray-50: #f9fafb;
+      --gray-100:#f3f4f6;
+      --gray-200:#e5e7eb;
+      --gray-400:#9ca3af;
+      --gray-600:#4b5563;
+      --gray-700:#374151;
+      --gray-900:#111827;
+      --font: 'Segoe UI', system-ui, -apple-system, sans-serif;
+      --mono: 'Fira Code', 'Cascadia Code', 'Consolas', monospace;
+    }
+
+    * { box-sizing: border-box; margin: 0; padding: 0; }
+
+    body {
+      font-family: var(--font);
+      background: var(--gray-50);
+      color: var(--gray-700);
+      line-height: 1.7;
+      font-size: 15px;
+    }
+
+    /* ── Header ── */
+    header {
+      background: linear-gradient(135deg, #0f172a 0%, #1e3a5f 60%, #0e7040 100%);
+      color: #fff;
+      padding: 56px 40px 48px;
+      text-align: center;
+    }
+    header .badge {
+      display: inline-block;
+      background: rgba(255,255,255,.12);
+      border: 1px solid rgba(255,255,255,.25);
+      border-radius: 999px;
+      padding: 4px 16px;
+      font-size: 12px;
+      letter-spacing: .08em;
+      text-transform: uppercase;
+      margin-bottom: 18px;
+    }
+    header h1 {
+      font-size: clamp(26px, 4vw, 38px);
+      font-weight: 700;
+      letter-spacing: -.5px;
+      margin-bottom: 10px;
+    }
+    header h1 span { color: #4ade80; }
+    header p {
+      font-size: 16px;
+      color: rgba(255,255,255,.7);
+      max-width: 600px;
+      margin: 0 auto;
+    }
+
+    /* ── Layout ── */
+    .container {
+      max-width: 980px;
+      margin: 0 auto;
+      padding: 48px 24px 80px;
+    }
+
+    /* ── Section title ── */
+    .section-title {
+      font-size: 22px;
+      font-weight: 700;
+      color: var(--gray-900);
+      margin: 48px 0 20px;
+      padding-bottom: 10px;
+      border-bottom: 2px solid var(--gray-200);
+      display: flex;
+      align-items: center;
+      gap: 10px;
+    }
+    .section-title .num {
+      background: var(--gray-900);
+      color: #fff;
+      border-radius: 6px;
+      font-size: 13px;
+      padding: 2px 9px;
+    }
+
+    .sub-title {
+      font-size: 17px;
+      font-weight: 600;
+      color: var(--gray-900);
+      margin: 32px 0 12px;
+    }
+
+    /* ── Executive Summary card ── */
+    .exec-summary {
+      background: #fff;
+      border: 1px solid var(--gray-200);
+      border-left: 4px solid var(--blue);
+      border-radius: 10px;
+      padding: 24px 28px;
+      margin-bottom: 8px;
+      font-size: 15px;
+      color: var(--gray-700);
+    }
+    .exec-summary strong { color: var(--gray-900); }
+
+    /* ── Problem cards ── */
+    .problem-card {
+      background: #fff;
+      border: 1px solid var(--gray-200);
+      border-radius: 12px;
+      margin-bottom: 28px;
+      overflow: hidden;
+    }
+    .problem-card-header {
+      display: flex;
+      align-items: center;
+      gap: 12px;
+      padding: 18px 24px;
+      background: var(--red-light);
+      border-bottom: 1px solid #fecaca;
+    }
+    .problem-badge {
+      background: var(--red);
+      color: #fff;
+      border-radius: 6px;
+      font-size: 11px;
+      font-weight: 700;
+      padding: 3px 10px;
+      text-transform: uppercase;
+      letter-spacing: .05em;
+      white-space: nowrap;
+    }
+    .problem-card-header h3 {
+      font-size: 16px;
+      font-weight: 600;
+      color: #7f1d1d;
+    }
+    .problem-card-body { padding: 20px 24px; }
+
+    /* two-column code compare */
+    .code-compare {
+      display: grid;
+      grid-template-columns: 1fr 1fr;
+      gap: 16px;
+      margin: 16px 0;
+    }
+    @media (max-width: 640px) { .code-compare { grid-template-columns: 1fr; } }
+
+    .code-block {
+      border-radius: 8px;
+      overflow: hidden;
+      font-size: 13px;
+    }
+    .code-block-label {
+      padding: 8px 14px;
+      font-size: 11px;
+      font-weight: 700;
+      letter-spacing: .06em;
+      text-transform: uppercase;
+    }
+    .code-block.bad .code-block-label  { background: #fef2f2; color: #b91c1c; border-bottom: 1px solid #fecaca; }
+    .code-block.good .code-block-label { background: #f0fdf4; color: #15803d; border-bottom: 1px solid #bbf7d0; }
+    .code-block pre {
+      margin: 0;
+      padding: 14px;
+      overflow-x: auto;
+      background: #1e293b;
+      color: #e2e8f0;
+      font-family: var(--mono);
+      line-height: 1.6;
+    }
+    .code-block.bad pre  { background: #1e1414; }
+    .code-block.good pre { background: #0d1f12; }
+
+    /* bullet lists */
+    .bullet-list { list-style: none; padding: 0; margin: 10px 0; }
+    .bullet-list li {
+      padding: 5px 0 5px 22px;
+      position: relative;
+      font-size: 14px;
+    }
+    .bullet-list li::before {
+      content: '▸';
+      position: absolute;
+      left: 0;
+      color: var(--gray-400);
+    }
+    .bullet-list li.bad::before  { content: '✗'; color: var(--red); }
+    .bullet-list li.good::before { content: '✓'; color: var(--green); }
+    .bullet-list li strong { color: var(--gray-900); }
+
+    /* ── Callout ── */
+    .callout {
+      display: flex;
+      gap: 14px;
+      border-radius: 10px;
+      padding: 16px 20px;
+      margin: 16px 0;
+      font-size: 14px;
+    }
+    .callout.info    { background: var(--blue-light);   border: 1px solid #bee3f8; }
+    .callout.warning { background: var(--yellow-light); border: 1px solid #faf089; }
+    .callout.success { background: var(--green-light);  border: 1px solid #9ae6b4; }
+    .callout .icon { font-size: 18px; flex-shrink: 0; margin-top: 1px; }
+    .callout p { margin: 0; color: var(--gray-700); }
+    .callout strong { color: var(--gray-900); }
+
+    /* ── Tables ── */
+    .table-wrap { overflow-x: auto; margin: 16px 0; border-radius: 10px; border: 1px solid var(--gray-200); }
+    table { width: 100%; border-collapse: collapse; font-size: 14px; }
+    thead tr { background: var(--gray-900); color: #fff; }
+    thead th { padding: 12px 16px; text-align: left; font-weight: 600; font-size: 13px; }
+    tbody tr { border-bottom: 1px solid var(--gray-100); }
+    tbody tr:last-child { border-bottom: none; }
+    tbody tr:nth-child(even) { background: var(--gray-50); }
+    tbody td { padding: 11px 16px; vertical-align: top; }
+    .cell-bad  { color: var(--red);   font-weight: 500; }
+    .cell-good { color: #15803d;      font-weight: 500; }
+    .cell-warn { color: var(--yellow); font-weight: 500; }
+    .cell-verdict-firebase { background: #fff7ed; font-weight: 700; color: #c05621; }
+    .cell-verdict-api      { background: #f0fdf4; font-weight: 700; color: #15803d; }
+    .cell-neutral          { background: #f8fafc; font-weight: 600; color: var(--gray-600); }
+
+    /* cost table */
+    .cost-table thead tr { background: #0f172a; }
+
+    /* ── Options ── */
+    .options-grid {
+      display: grid;
+      grid-template-columns: repeat(auto-fit, minmax(280px, 1fr));
+      gap: 20px;
+      margin: 20px 0;
+    }
+    .option-card {
+      border-radius: 12px;
+      border: 1px solid var(--gray-200);
+      overflow: hidden;
+      background: #fff;
+    }
+    .option-card.recommended { border-color: var(--green); box-shadow: 0 0 0 3px #bbf7d0; }
+    .option-header {
+      padding: 16px 20px;
+      font-weight: 700;
+      font-size: 15px;
+      display: flex;
+      align-items: center;
+      justify-content: space-between;
+    }
+    .option-header.a { background: #f0fdf4; color: #15803d; border-bottom: 1px solid #bbf7d0; }
+    .option-header.b { background: #eff6ff; color: #1d4ed8; border-bottom: 1px solid #bfdbfe; }
+    .option-header.c { background: #fefce8; color: #854d0e; border-bottom: 1px solid #fef08a; }
+    .rec-badge {
+      background: var(--green);
+      color: #fff;
+      font-size: 10px;
+      font-weight: 700;
+      padding: 2px 8px;
+      border-radius: 999px;
+      text-transform: uppercase;
+      letter-spacing: .06em;
+    }
+    .option-body { padding: 16px 20px; font-size: 14px; }
+    .option-meta { display: flex; gap: 8px; flex-wrap: wrap; margin-top: 14px; }
+    .meta-pill {
+      border-radius: 999px;
+      padding: 3px 12px;
+      font-size: 12px;
+      font-weight: 600;
+    }
+    .meta-pill.effort-high   { background: #fef2f2; color: #b91c1c; }
+    .meta-pill.effort-medium { background: #fff7ed; color: #c05621; }
+    .meta-pill.effort-low    { background: #f0fdf4; color: #15803d; }
+
+    /* arch diagram */
+    .arch-box {
+      background: #0f172a;
+      color: #94a3b8;
+      font-family: var(--mono);
+      font-size: 13px;
+      border-radius: 10px;
+      padding: 20px 24px;
+      margin: 14px 0;
+      line-height: 1.8;
+      overflow-x: auto;
+    }
+    .arch-box .hl  { color: #4ade80; font-weight: 600; }
+    .arch-box .dim { color: #475569; }
+
+    /* ── Summary table ── */
+    .priority-critical { color: var(--red);    font-weight: 700; }
+    .priority-high     { color: var(--yellow); font-weight: 700; }
+    .priority-medium   { color: var(--blue);   font-weight: 600; }
+    .priority-low      { color: var(--gray-400); }
+
+    /* ── Final rec ── */
+    .final-rec {
+      background: linear-gradient(135deg, #0f172a, #1e3a5f);
+      color: #fff;
+      border-radius: 14px;
+      padding: 32px 36px;
+      margin-top: 40px;
+    }
+    .final-rec h2 { font-size: 20px; color: #4ade80; margin-bottom: 12px; }
+    .final-rec p  { font-size: 15px; color: rgba(255,255,255,.8); margin-bottom: 10px; }
+    .final-rec p:last-child { margin-bottom: 0; }
+    .final-rec strong { color: #fff; }
+
+    /* ── Footer ── */
+    footer {
+      text-align: center;
+      padding: 28px;
+      font-size: 13px;
+      color: var(--gray-400);
+      border-top: 1px solid var(--gray-200);
+    }
+
+    /* inline code */
+    code {
+      background: var(--gray-100);
+      border: 1px solid var(--gray-200);
+      border-radius: 4px;
+      padding: 1px 6px;
+      font-family: var(--mono);
+      font-size: 12.5px;
+      color: #be185d;
+    }
+  </style>
+</head>
+<body>
+
+<!-- ══════════════════════════════════════════ HEADER -->
+<header>
+  <div class="badge">Technical Report · March 2026</div>
+  <h1>Firebase vs <span>Custom API Backend</span></h1>
+  <p>Architecture comparison for the Islam2Go mobile application — including real code examples from the existing codebase.</p>
+</header>
+
+<div class="container">
+
+  <!-- ══════════════════════════════════════════ EXECUTIVE SUMMARY -->
+  <div class="exec-summary">
+    The Islam2Go app is currently built on <strong>Google Firebase</strong> (Firestore, Firebase Auth, Firebase Storage).
+    As the app grows in users, languages, and features, several architectural limitations of Firebase are
+    becoming active blockers. This document compares the current Firebase setup against a migration to a
+    <strong>Custom REST API backend</strong> (e.g., Node.js / Django + PostgreSQL) — using real examples from
+    the existing codebase.
+  </div>
+
+  <!-- ══════════════════════════════════════════ SECTION 1 -->
+  <div class="section-title">
+    <span class="num">01</span> Current Firebase Problems (Already Happening)
+  </div>
+
+  <!-- Problem 1 -->
+  <div class="problem-card">
+    <div class="problem-card-header">
+      <span class="problem-badge">Problem 1</span>
+      <h3>Multi-Language Data Storage</h3>
+    </div>
+    <div class="problem-card-body">
+      <div class="code-compare">
+        <div class="code-block bad">
+          <div class="code-block-label">Current Firestore Document</div>
+          <pre>restaurant document
+├── alcohol
+│   ├── ar_AR: "ممنوع الكحول"
+│   ├── de_DE: "Kein Alkohol"
+│   ├── en_US: "No Alcohol"
+│   ├── fr_FR: "Sans alcool"
+│   └── it_IT: "Niente alcol"
+├── halal
+│   ├── ar_AR: "حلال بالكامل"
+│   ├── de_DE: "Vollständig halal"
+│   ├── en_US: "Fully Halal"
+│   └── ...
+├── foodType
+│   ├── ar_AR: ["الوجبات الجاهزة", ...]
+│   ├── de_DE: ["Wegbringen", ...]
+│   ├── en_US: ["Take-Away", ...]
+│   └── ...</pre>
+        </div>
+        <div class="code-block good">
+          <div class="code-block-label">Custom API Response (German user)</div>
+          <pre>GET /api/restaurants
+    ?lang=de&lat=47.67&lng=9.18
+
+{
+  "name": "Akhi Restaurant",
+  "alcohol": "Kein Alkohol",
+  "halal": "Vollständig halal",
+  "foodType": [
+    "Wegbringen",
+    "Teller"
+  ]
+}
+
+// Only what the user needs.
+// Nothing wasted.</pre>
+        </div>
+      </div>
+      <ul class="bullet-list">
+        <li class="bad">A user in Germany opens the app — Firestore sends Arabic, French &amp; Italian data they will <strong>never see</strong></li>
+        <li class="bad">You are paying for <strong>5× the data</strong> on every single read</li>
+        <li class="bad">Adding a 6th language (e.g., Turkish) requires <strong>manually updating every restaurant &amp; mosque document</strong></li>
+        <li class="bad">Searching restaurants by name is broken — there is no single <code>name</code> field, only <code>name.en_US</code>, <code>name.de_DE</code></li>
+        <li class="bad">Sorting restaurants alphabetically in the user's language is <strong>impossible</strong> in Firestore</li>
+        <li class="good">With a Custom API: adding a new language = add rows to one <code>translations</code> table, zero document updates</li>
+        <li class="good">Search and sort work naturally on single fields</li>
+      </ul>
+    </div>
+  </div>
+
+  <!-- Problem 2 -->
+  <div class="problem-card">
+    <div class="problem-card-header">
+      <span class="problem-badge">Problem 2</span>
+      <h3>Location-Based (Geo) Queries</h3>
+    </div>
+    <div class="problem-card-body">
+      <div class="code-compare">
+        <div class="code-block bad">
+          <div class="code-block-label">Current Flutter Code (dashboard_provider.dart)</div>
+          <pre>// Step 1: Fetch ALL restaurants in 200km
+final results = await GeoCollectionReference(colRef)
+  .fetchWithin(
+    center: center,
+    radiusInKm: 200.0, // ← entire 200km radius
+    field: 'geo',
+    geopointFrom: (doc) => doc['geo']['geopoint'],
+  );
+
+// Step 2: Filter isFeatured IN MEMORY
+.where((doc) =>
+  doc.data()?['isFeatured'] == true)
+
+// Step 3: Sort by distance IN MEMORY
+modelsWithDistance.sort(
+  (a, b) => a.value.compareTo(b.value));</pre>
+        </div>
+        <div class="code-block good">
+          <div class="code-block-label">Custom API (PostgreSQL + PostGIS)</div>
+          <pre>SELECT *,
+  ST_Distance(location, user_point)
+    AS distance
+FROM restaurants
+WHERE
+  -- geo filter
+  ST_DWithin(location, user_point, 20000)
+  -- combined filter (impossible in Firestore)
+  AND is_featured = true
+  AND country_code = 'DE'
+  AND lang = 'de'
+ORDER BY distance ASC
+-- real server-side pagination
+LIMIT 15 OFFSET 0;</pre>
+        </div>
+      </div>
+      <ul class="bullet-list">
+        <li class="bad">Firestore <strong>cannot combine</strong> a geo query with a <code>where()</code> filter — this is a hard platform limitation</li>
+        <li class="bad">The app downloads <strong>all restaurants in 200km</strong>, discards non-featured ones in Flutter</li>
+        <li class="bad">Every discarded document is a <strong>paid Firestore read</strong></li>
+        <li class="bad">Pagination is done entirely client-side (fetch all → slice in Flutter)</li>
+        <li class="bad">As data grows, this becomes exponentially more expensive</li>
+        <li class="good">With PostGIS: one query, exact results, no wasted reads, true server-side pagination</li>
+      </ul>
+    </div>
+  </div>
+
+  <!-- Problem 3 -->
+  <div class="problem-card">
+    <div class="problem-card-header">
+      <span class="problem-badge">Problem 3</span>
+      <h3>Favorites — N+1 Query Problem</h3>
+    </div>
+    <div class="problem-card-body">
+      <div class="code-compare">
+        <div class="code-block bad">
+          <div class="code-block-label">Current Code — 1 call per favorite</div>
+          <pre>// Step 1: fetch favorite IDs
+final snap = await firestore
+  .collection('users')
+  .doc(userId)
+  .collection('favorites')
+  .get();
+
+// Step 2: loop — 1 Firestore read per item
+for (var doc in snap.docs) {
+  final restaurant = await firestore
+    .collection('restaurants')
+    .doc(doc.id)
+    .get(); // ← separate call each time
+}</pre>
+        </div>
+        <div class="code-block good">
+          <div class="code-block-label">Custom API — always 1 query</div>
+          <pre>SELECT r.*
+FROM restaurants r
+INNER JOIN user_favorites uf
+  ON uf.restaurant_id = r.id
+WHERE uf.user_id = $userId;
+
+-- One query. Always.
+-- 20 favorites = 1 DB call
+-- 200 favorites = 1 DB call
+-- 2000 favorites = 1 DB call</pre>
+        </div>
+      </div>
+      <div class="callout warning">
+        <span class="icon">⚠️</span>
+        <p>With 20 favorite restaurants, the app currently makes <strong>21 separate Firestore reads</strong> just to display the favorites screen. At Firebase pricing, this adds up quickly for active users.</p>
+      </div>
+    </div>
+  </div>
+
+  <!-- Problem 4 — Querying table -->
+  <div class="sub-title">Problem 4: Querying &amp; Filtering Limitations</div>
+  <div class="table-wrap">
+    <table>
+      <thead>
+        <tr>
+          <th>Query Need</th>
+          <th>Firebase (Firestore)</th>
+          <th>Custom API</th>
+        </tr>
+      </thead>
+      <tbody>
+        <tr><td>Geo + filter combined</td><td class="cell-bad">Not possible</td><td class="cell-good">Trivial (PostGIS)</td></tr>
+        <tr><td>Search by name (full-text)</td><td class="cell-bad">Not possible natively</td><td class="cell-good">Built-in (PostgreSQL FTS)</td></tr>
+        <tr><td>Filter by language-specific field</td><td class="cell-warn">Very awkward</td><td class="cell-good">Natural</td></tr>
+        <tr><td>Sort by translated field</td><td class="cell-bad">Not possible</td><td class="cell-good">Natural</td></tr>
+        <tr><td>Multiple <code>where()</code> on different fields</td><td class="cell-warn">Limited (needs composite index)</td><td class="cell-good">Unlimited</td></tr>
+        <tr><td>Aggregate counts (halal restaurants in city)</td><td class="cell-warn">Cloud Function required</td><td class="cell-good">Single SQL query</td></tr>
+      </tbody>
+    </table>
+  </div>
+
+  <!-- ══════════════════════════════════════════ SECTION 2 -->
+  <div class="section-title">
+    <span class="num">02</span> Side-by-Side Comparison
+  </div>
+
+  <!-- 2.1 Dev & Ops -->
+  <div class="sub-title">2.1 — Development &amp; Operations</div>
+  <div class="table-wrap">
+    <table>
+      <thead><tr><th>Factor</th><th>Firebase</th><th>Custom API</th></tr></thead>
+      <tbody>
+        <tr><td>Initial setup time</td><td class="cell-good">Hours</td><td class="cell-warn">Days to weeks</td></tr>
+        <tr><td>Backend code to write</td><td class="cell-good">Minimal</td><td class="cell-warn">Full backend required</td></tr>
+        <tr><td>DevOps (server, SSL, CI/CD)</td><td class="cell-good">None — Google manages it</td><td class="cell-warn">Required</td></tr>
+        <tr><td>Monitoring &amp; backups</td><td class="cell-good">Built-in</td><td class="cell-warn">Must be configured</td></tr>
+        <tr><td>Team expertise needed</td><td class="cell-good">Firebase SDK knowledge</td><td class="cell-warn">Backend development skills</td></tr>
+      </tbody>
+    </table>
+  </div>
+
+  <!-- 2.2 Auth -->
+  <div class="sub-title">2.2 — Authentication</div>
+  <div class="table-wrap">
+    <table>
+      <thead><tr><th>Factor</th><th>Firebase</th><th>Custom API</th></tr></thead>
+      <tbody>
+        <tr><td>Google Sign-In</td><td class="cell-good">3 lines of code</td><td class="cell-bad">Complex OAuth implementation</td></tr>
+        <tr><td>Apple Sign-In</td><td class="cell-good">Built-in</td><td class="cell-bad">Complex implementation</td></tr>
+        <tr><td>Facebook Sign-In</td><td class="cell-good">Built-in</td><td class="cell-bad">Custom OAuth flow</td></tr>
+        <tr><td>Email / Password</td><td class="cell-good">Built-in</td><td class="cell-bad">Must build from scratch</td></tr>
+        <tr><td>Token refresh</td><td class="cell-good">Automatic</td><td class="cell-bad">Manual implementation</td></tr>
+        <tr><td><strong>Verdict</strong></td><td class="cell-verdict-firebase">Firebase wins clearly</td><td class="cell-neutral">Significant extra work</td></tr>
+      </tbody>
+    </table>
+  </div>
+  <div class="callout success">
+    <span class="icon">💡</span>
+    <p><strong>Key insight:</strong> Even after migrating data to a custom API, we recommend <strong>keeping Firebase Auth</strong>. The custom API can accept Firebase ID tokens directly — this is a very common hybrid pattern used by large production apps.</p>
+  </div>
+
+  <!-- 2.3 Data Querying -->
+  <div class="sub-title">2.3 — Data Querying</div>
+  <div class="table-wrap">
+    <table>
+      <thead><tr><th>Factor</th><th>Firebase</th><th>Custom API</th></tr></thead>
+      <tbody>
+        <tr><td>Simple CRUD</td><td class="cell-good">Excellent</td><td class="cell-good">Excellent</td></tr>
+        <tr><td>Geo queries with filters</td><td class="cell-bad">Not possible</td><td class="cell-good">Excellent (PostGIS)</td></tr>
+        <tr><td>Full-text search</td><td class="cell-bad">Not possible</td><td class="cell-good">Available (PostgreSQL FTS)</td></tr>
+        <tr><td>Multi-language queries</td><td class="cell-bad">Very difficult</td><td class="cell-good">Natural</td></tr>
+        <tr><td>Complex joins</td><td class="cell-bad">Not supported</td><td class="cell-good">Native SQL</td></tr>
+        <tr><td>Server-side pagination</td><td class="cell-warn">Limited (cursor-based only)</td><td class="cell-good">Full control</td></tr>
+        <tr><td><strong>Verdict</strong></td><td class="cell-neutral">Limited</td><td class="cell-verdict-api">Custom API wins clearly</td></tr>
+      </tbody>
+    </table>
+  </div>
+
+  <!-- 2.4 Multi-Language -->
+  <div class="sub-title">2.4 — Multi-Language Support</div>
+  <div class="table-wrap">
+    <table>
+      <thead><tr><th>Factor</th><th>Firebase</th><th>Custom API</th></tr></thead>
+      <tbody>
+        <tr><td>Current approach</td><td class="cell-bad">All languages in every document</td><td class="cell-good">Separate translations table</td></tr>
+        <tr><td>Read cost per user</td><td class="cell-bad">Pays for all 5 languages</td><td class="cell-good">Pays for 1 language</td></tr>
+        <tr><td>Adding a new language</td><td class="cell-bad">Update every document in DB</td><td class="cell-good">Add rows to translations table</td></tr>
+        <tr><td>Searching by localized name</td><td class="cell-bad">Broken</td><td class="cell-good">Works naturally</td></tr>
+        <tr><td>Sorting by localized field</td><td class="cell-bad">Impossible</td><td class="cell-good">Works naturally</td></tr>
+        <tr><td><strong>Verdict</strong></td><td class="cell-verdict-firebase">Broken at scale</td><td class="cell-verdict-api">Custom API wins clearly</td></tr>
+      </tbody>
+    </table>
+  </div>
+
+  <!-- 2.5 Cost -->
+  <div class="sub-title">2.5 — Cost at Scale</div>
+  <div class="table-wrap">
+    <table class="cost-table">
+      <thead><tr><th>Daily Reads</th><th>Firebase Firestore Cost</th><th>Custom API (VPS) Cost</th></tr></thead>
+      <tbody>
+        <tr><td>Small (&lt; 50k / day)</td><td class="cell-good">Free (Spark plan)</td><td class="cell-warn">~$20–40 / month</td></tr>
+        <tr><td>Medium (500k / day)</td><td class="cell-warn">~$30–50 / month</td><td class="cell-good">~$20–40 / month</td></tr>
+        <tr><td>Large (5M / day)</td><td class="cell-bad">~$300–500 / month</td><td class="cell-good">~$40–80 / month</td></tr>
+        <tr><td>Very Large (50M / day)</td><td class="cell-bad">~$3,000–5,000 / month</td><td class="cell-good">~$100–200 / month</td></tr>
+      </tbody>
+    </table>
+  </div>
+  <div class="callout warning">
+    <span class="icon">⚠️</span>
+    <p>The current geo query approach (fetching all documents in 200km to filter just 5 featured restaurants) <strong>multiplies Firestore read costs significantly</strong>. Fixing this alone on Firebase would require restructuring the data model anyway.</p>
+  </div>
+
+  <!-- 2.6 File Storage -->
+  <div class="sub-title">2.6 — File Storage</div>
+  <div class="table-wrap">
+    <table>
+      <thead><tr><th>Factor</th><th>Firebase Storage</th><th>Custom API + Cloud Storage</th></tr></thead>
+      <tbody>
+        <tr><td>Setup</td><td class="cell-good">Zero config</td><td class="cell-warn">Requires setup (S3, Cloudflare R2, etc.)</td></tr>
+        <tr><td>Cost</td><td class="cell-warn">Moderate</td><td class="cell-good">Cloudflare R2 free up to 10GB</td></tr>
+        <tr><td>CDN</td><td class="cell-warn">Not included</td><td class="cell-good">Can add Cloudflare CDN</td></tr>
+        <tr><td>Access control</td><td class="cell-warn">Firebase rules</td><td class="cell-good">Custom logic</td></tr>
+        <tr><td><strong>Verdict</strong></td><td class="cell-verdict-firebase">Firebase is simpler</td><td class="cell-verdict-api">More flexible, potentially cheaper</td></tr>
+      </tbody>
+    </table>
+  </div>
+
+  <!-- ══════════════════════════════════════════ SECTION 3 -->
+  <div class="section-title">
+    <span class="num">03</span> Migration Options
+  </div>
+
+  <div class="options-grid">
+
+    <!-- Option A -->
+    <div class="option-card recommended">
+      <div class="option-header a">
+        <span>Option A — Full Migration</span>
+        <span class="rec-badge">Recommended</span>
+      </div>
+      <div class="option-body">
+        <p>Migrate data storage and all business logic to a custom REST API. <strong>Keep Firebase Auth.</strong></p>
+        <div class="arch-box">
+<span class="hl">Flutter App</span>
+    │
+    ├── <span class="hl">Firebase Auth</span> <span class="dim">(keep)</span>
+    │
+    └── <span class="hl">Custom REST API</span>
+          ├── POST /auth/verify
+          ├── GET  /restaurants
+          ├── GET  /mosques
+          ├── POST /favorites
+          └── GET  /user/profile
+                │
+                └── <span class="hl">PostgreSQL + PostGIS</span>
+                      ├── restaurants
+                      ├── mosques
+                      ├── translations
+                      ├── users
+                      └── favorites
+        </div>
+        <ul class="bullet-list">
+          <li class="good">Solves all current problems</li>
+          <li class="good">Scales to any user count</li>
+          <li class="good">Full-text search, real geo queries</li>
+          <li class="bad">Highest upfront investment</li>
+        </ul>
+        <div class="option-meta">
+          <span class="meta-pill effort-high">Effort: 6–10 weeks</span>
+          <span class="meta-pill effort-low">Outcome: All problems solved</span>
+        </div>
+      </div>
+    </div>
+
+    <!-- Option B -->
+    <div class="option-card">
+      <div class="option-header b">Option B — Hybrid Fix</div>
+      <div class="option-body">
+        <p>Fix the worst Firebase problems without a full migration.</p>
+        <ul class="bullet-list">
+          <li>Fix language storage — use translation keys in documents</li>
+          <li>Fix favorites N+1 — use Firestore batch reads</li>
+          <li>Move geo filtering to a Cloud Function</li>
+        </ul>
+        <ul class="bullet-list" style="margin-top:10px">
+          <li class="good">Faster to implement</li>
+          <li class="bad">Geo query limitations remain</li>
+          <li class="bad">Still on Firebase pricing model</li>
+        </ul>
+        <div class="option-meta">
+          <span class="meta-pill effort-medium">Effort: 2–3 weeks</span>
+          <span class="meta-pill effort-medium">Outcome: Partial fix</span>
+        </div>
+      </div>
+    </div>
+
+    <!-- Option C -->
+    <div class="option-card">
+      <div class="option-header c">Option C — Fix Data Model Only</div>
+      <div class="option-body">
+        <p>Stay on Firebase. Restructure documents to use translation keys.</p>
+        <div class="arch-box" style="font-size:12px">
+<span class="dim">// Before</span>
+restaurant: { alcohol: { en_US: "...", de_DE: "..." } }
+
+<span class="dim">// After</span>
+restaurant: { alcoholKey: <span class="hl">"no_alcohol"</span> }
+translations/en_US: { <span class="hl">no_alcohol</span>: "No Alcohol" }
+translations/de_DE: { <span class="hl">no_alcohol</span>: "Kein Alkohol" }
+        </div>
+        <ul class="bullet-list">
+          <li class="good">Fixes language cost &amp; maintainability</li>
+          <li class="bad">Geo query limitations remain</li>
+          <li class="bad">Requires data migration of all documents</li>
+        </ul>
+        <div class="option-meta">
+          <span class="meta-pill effort-medium">Effort: 2–3 weeks</span>
+          <span class="meta-pill effort-medium">Outcome: Language fixed only</span>
+        </div>
+      </div>
+    </div>
+
+  </div>
+
+  <!-- ══════════════════════════════════════════ SECTION 4 -->
+  <div class="section-title">
+    <span class="num">04</span> Summary &amp; Recommendation
+  </div>
+
+  <div class="table-wrap">
+    <table>
+      <thead><tr><th>Priority</th><th>Problem</th><th>Recommended Fix</th></tr></thead>
+      <tbody>
+        <tr><td class="priority-critical">Critical</td><td>Multi-language data bloat</td><td>Option A or C</td></tr>
+        <tr><td class="priority-high">High</td><td>Geo query + filter limitation</td><td>Option A only</td></tr>
+        <tr><td class="priority-high">High</td><td>Favorites N+1 reads</td><td>Option A or B</td></tr>
+        <tr><td class="priority-medium">Medium</td><td>Scaling read costs</td><td>Option A</td></tr>
+        <tr><td class="priority-low">Low</td><td>Authentication</td><td>Keep Firebase Auth regardless</td></tr>
+      </tbody>
+    </table>
+  </div>
+
+  <div class="final-rec">
+    <h2>Our Recommendation: Option A — Full Migration</h2>
+    <p>
+      The language storage problem and geo query limitations are <strong>architectural issues that cannot be cleanly solved within Firestore's constraints</strong>.
+      A PostgreSQL backend with PostGIS resolves both completely, enables real full-text search functionality,
+      and reduces costs significantly as the user base grows.
+    </p>
+    <p>
+      <strong>Firebase Auth should be retained in all scenarios</strong> — it handles Google, Apple, and Facebook
+      sign-in with essentially zero code and is one of Firebase's genuine strengths. The custom API can
+      validate Firebase ID tokens directly, making this a clean and well-proven hybrid architecture.
+    </p>
+  </div>
+
+</div>
+
+<footer>
+  Prepared for Islam2Go &nbsp;·&nbsp; March 2026 &nbsp;·&nbsp; Confidential
+</footer>
+
+</body>
+</html>
