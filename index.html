@@ -3,7 +3,7 @@
 <head>
   <meta charset="UTF-8" />
   <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
-  <title>Firebase vs Custom API — Islam2Go</title>
+  <title>AWS S3 vs Cloudinary — Islam2Go</title>
   <style>
     :root {
       --green:   #1db954;
@@ -22,7 +22,6 @@
       --gray-700:#374151;
       --gray-900:#111827;
       --font: 'Segoe UI', system-ui, -apple-system, sans-serif;
-      --mono: 'Fira Code', 'Cascadia Code', 'Consolas', monospace;
     }
 
     * { box-sizing: border-box; margin: 0; padding: 0; }
@@ -63,7 +62,7 @@
     header p {
       font-size: 16px;
       color: rgba(255,255,255,.7);
-      max-width: 600px;
+      max-width: 620px;
       margin: 0 auto;
     }
 
@@ -101,7 +100,7 @@
       margin: 32px 0 12px;
     }
 
-    /* ── Executive Summary card ── */
+    /* ── Executive Summary ── */
     .exec-summary {
       background: #fff;
       border: 1px solid var(--gray-200);
@@ -114,74 +113,44 @@
     }
     .exec-summary strong { color: var(--gray-900); }
 
-    /* ── Problem cards ── */
-    .problem-card {
-      background: #fff;
-      border: 1px solid var(--gray-200);
-      border-radius: 12px;
-      margin-bottom: 28px;
-      overflow: hidden;
-    }
-    .problem-card-header {
-      display: flex;
-      align-items: center;
-      gap: 12px;
-      padding: 18px 24px;
-      background: var(--red-light);
-      border-bottom: 1px solid #fecaca;
-    }
-    .problem-badge {
-      background: var(--red);
-      color: #fff;
-      border-radius: 6px;
-      font-size: 11px;
-      font-weight: 700;
-      padding: 3px 10px;
-      text-transform: uppercase;
-      letter-spacing: .05em;
-      white-space: nowrap;
-    }
-    .problem-card-header h3 {
-      font-size: 16px;
-      font-weight: 600;
-      color: #7f1d1d;
-    }
-    .problem-card-body { padding: 20px 24px; }
-
-    /* two-column code compare */
-    .code-compare {
+    /* ── Media grid ── */
+    .media-grid {
       display: grid;
-      grid-template-columns: 1fr 1fr;
+      grid-template-columns: repeat(auto-fit, minmax(220px, 1fr));
       gap: 16px;
       margin: 16px 0;
     }
-    @media (max-width: 640px) { .code-compare { grid-template-columns: 1fr; } }
-
-    .code-block {
-      border-radius: 8px;
+    .media-slot {
+      border-radius: 10px;
+      border: 1px solid var(--gray-200);
       overflow: hidden;
-      font-size: 13px;
+      background: #fff;
     }
-    .code-block-label {
-      padding: 8px 14px;
-      font-size: 11px;
+    .media-slot-header {
+      padding: 10px 16px;
+      font-size: 12px;
       font-weight: 700;
-      letter-spacing: .06em;
+      letter-spacing: .05em;
       text-transform: uppercase;
     }
-    .code-block.bad .code-block-label  { background: #fef2f2; color: #b91c1c; border-bottom: 1px solid #fecaca; }
-    .code-block.good .code-block-label { background: #f0fdf4; color: #15803d; border-bottom: 1px solid #bbf7d0; }
-    .code-block pre {
-      margin: 0;
-      padding: 14px;
-      overflow-x: auto;
-      background: #1e293b;
-      color: #e2e8f0;
-      font-family: var(--mono);
-      line-height: 1.6;
+    .media-slot-header.restaurant { background: #fef9ec; color: #92400e; border-bottom: 1px solid #fde68a; }
+    .media-slot-header.mosque     { background: #ecfdf5; color: #065f46; border-bottom: 1px solid #a7f3d0; }
+    .media-slot-header.admin      { background: #f5f3ff; color: #4c1d95; border-bottom: 1px solid #ddd6fe; }
+    .media-slot-body { padding: 14px 16px; font-size: 13px; }
+    .media-slot-body ul { list-style: none; padding: 0; }
+    .media-slot-body li { padding: 4px 0 4px 20px; position: relative; }
+    .media-slot-body li::before { content: '▸'; position: absolute; left: 0; color: var(--gray-400); }
+    .tag-optional {
+      display: inline-block;
+      background: var(--gray-100);
+      color: var(--gray-600);
+      font-size: 10px;
+      font-weight: 600;
+      padding: 1px 7px;
+      border-radius: 999px;
+      margin-left: 6px;
+      vertical-align: middle;
     }
-    .code-block.bad pre  { background: #1e1414; }
-    .code-block.good pre { background: #0d1f12; }
 
     /* bullet lists */
     .bullet-list { list-style: none; padding: 0; margin: 10px 0; }
@@ -190,12 +159,7 @@
       position: relative;
       font-size: 14px;
     }
-    .bullet-list li::before {
-      content: '▸';
-      position: absolute;
-      left: 0;
-      color: var(--gray-400);
-    }
+    .bullet-list li::before { content: '▸'; position: absolute; left: 0; color: var(--gray-400); }
     .bullet-list li.bad::before  { content: '✗'; color: var(--red); }
     .bullet-list li.good::before { content: '✓'; color: var(--green); }
     .bullet-list li strong { color: var(--gray-900); }
@@ -225,14 +189,12 @@
     tbody tr:last-child { border-bottom: none; }
     tbody tr:nth-child(even) { background: var(--gray-50); }
     tbody td { padding: 11px 16px; vertical-align: top; }
-    .cell-bad  { color: var(--red);   font-weight: 500; }
-    .cell-good { color: #15803d;      font-weight: 500; }
+    .cell-bad  { color: var(--red);    font-weight: 500; }
+    .cell-good { color: #15803d;       font-weight: 500; }
     .cell-warn { color: var(--yellow); font-weight: 500; }
-    .cell-verdict-firebase { background: #fff7ed; font-weight: 700; color: #c05621; }
-    .cell-verdict-api      { background: #f0fdf4; font-weight: 700; color: #15803d; }
-    .cell-neutral          { background: #f8fafc; font-weight: 600; color: var(--gray-600); }
-
-    /* cost table */
+    .cell-verdict-s3         { background: #f0fdf4; font-weight: 700; color: #15803d; }
+    .cell-verdict-cloudinary { background: #eff6ff; font-weight: 700; color: #1d4ed8; }
+    .cell-neutral            { background: #f8fafc; font-weight: 600; color: var(--gray-600); }
     .cost-table thead tr { background: #0f172a; }
 
     /* ── Options ── */
@@ -259,7 +221,6 @@
     }
     .option-header.a { background: #f0fdf4; color: #15803d; border-bottom: 1px solid #bbf7d0; }
     .option-header.b { background: #eff6ff; color: #1d4ed8; border-bottom: 1px solid #bfdbfe; }
-    .option-header.c { background: #fefce8; color: #854d0e; border-bottom: 1px solid #fef08a; }
     .rec-badge {
       background: var(--green);
       color: #fff;
@@ -282,27 +243,6 @@
     .meta-pill.effort-medium { background: #fff7ed; color: #c05621; }
     .meta-pill.effort-low    { background: #f0fdf4; color: #15803d; }
 
-    /* arch diagram */
-    .arch-box {
-      background: #0f172a;
-      color: #94a3b8;
-      font-family: var(--mono);
-      font-size: 13px;
-      border-radius: 10px;
-      padding: 20px 24px;
-      margin: 14px 0;
-      line-height: 1.8;
-      overflow-x: auto;
-    }
-    .arch-box .hl  { color: #4ade80; font-weight: 600; }
-    .arch-box .dim { color: #475569; }
-
-    /* ── Summary table ── */
-    .priority-critical { color: var(--red);    font-weight: 700; }
-    .priority-high     { color: var(--yellow); font-weight: 700; }
-    .priority-medium   { color: var(--blue);   font-weight: 600; }
-    .priority-low      { color: var(--gray-400); }
-
     /* ── Final rec ── */
     .final-rec {
       background: linear-gradient(135deg, #0f172a, #1e3a5f);
@@ -324,223 +264,108 @@
       color: var(--gray-400);
       border-top: 1px solid var(--gray-200);
     }
-
-    /* inline code */
-    code {
-      background: var(--gray-100);
-      border: 1px solid var(--gray-200);
-      border-radius: 4px;
-      padding: 1px 6px;
-      font-family: var(--mono);
-      font-size: 12.5px;
-      color: #be185d;
-    }
   </style>
 </head>
 <body>
 
 <!-- ══════════════════════════════════════════ HEADER -->
 <header>
-  <div class="badge">Technical Report · March 2026</div>
-  <h1>Firebase vs <span>Custom API Backend</span></h1>
-  <p>Architecture comparison for the Islam2Go mobile application — including real code examples from the existing codebase.</p>
+  <div class="badge">Technical Report · April 2026</div>
+  <h1>AWS S3 vs <span>Cloudinary</span></h1>
+  <p>Image &amp; video storage comparison for the Islam2Go mobile application — covering user uploads, admin uploads, and real cost projections.</p>
 </header>
 
 <div class="container">
 
-  <!-- ══════════════════════════════════════════ EXECUTIVE SUMMARY -->
+  <!-- ══════════════════════════════════════════ EXEC SUMMARY -->
   <div class="exec-summary">
-    The Islam2Go app is currently built on <strong>Google Firebase</strong> (Firestore, Firebase Auth, Firebase Storage).
-    As the app grows in users, languages, and features, several architectural limitations of Firebase are
-    becoming active blockers. This document compares the current Firebase setup against a migration to a
-    <strong>Custom REST API backend</strong> (e.g., Node.js / Django + PostgreSQL) — using real examples from
-    the existing codebase.
+    As part of Islam2Go's move to a custom backend, we need to choose a dedicated storage service for
+    <strong>images and videos</strong> uploaded by users and admins. The two main candidates are
+    <strong>AWS S3</strong> (pure object storage, pay-as-you-go) and <strong>Cloudinary</strong>
+    (media platform with built-in processing). This document compares both using the actual media
+    requirements of the app and provides clear cost projections at every growth stage.
   </div>
 
   <!-- ══════════════════════════════════════════ SECTION 1 -->
   <div class="section-title">
-    <span class="num">01</span> Current Firebase Problems (Already Happening)
+    <span class="num">01</span> What Islam2Go Will Store
   </div>
 
-  <!-- Problem 1 -->
-  <div class="problem-card">
-    <div class="problem-card-header">
-      <span class="problem-badge">Problem 1</span>
-      <h3>Multi-Language Data Storage</h3>
-    </div>
-    <div class="problem-card-body">
-      <div class="code-compare">
-        <div class="code-block bad">
-          <div class="code-block-label">Current Firestore Document</div>
-          <pre>restaurant document
-├── alcohol
-│   ├── ar_AR: "ممنوع الكحول"
-│   ├── de_DE: "Kein Alkohol"
-│   ├── en_US: "No Alcohol"
-│   ├── fr_FR: "Sans alcool"
-│   └── it_IT: "Niente alcol"
-├── halal
-│   ├── ar_AR: "حلال بالكامل"
-│   ├── de_DE: "Vollständig halal"
-│   ├── en_US: "Fully Halal"
-│   └── ...
-├── foodType
-│   ├── ar_AR: ["الوجبات الجاهزة", ...]
-│   ├── de_DE: ["Wegbringen", ...]
-│   ├── en_US: ["Take-Away", ...]
-│   └── ...</pre>
-        </div>
-        <div class="code-block good">
-          <div class="code-block-label">Custom API Response (German user)</div>
-          <pre>GET /api/restaurants
-    ?lang=de&lat=47.67&lng=9.18
-
-{
-  "name": "Akhi Restaurant",
-  "alcohol": "Kein Alkohol",
-  "halal": "Vollständig halal",
-  "foodType": [
-    "Wegbringen",
-    "Teller"
-  ]
-}
-
-// Only what the user needs.
-// Nothing wasted.</pre>
-        </div>
+  <div class="media-grid">
+    <div class="media-slot">
+      <div class="media-slot-header restaurant">Restaurant</div>
+      <div class="media-slot-body">
+        <ul>
+          <li>Up to <strong>5 images</strong> <span class="tag-optional">optional</span></li>
+          <li>Up to <strong>2 videos</strong> <span class="tag-optional">optional</span></li>
+          <li>Avg image: ~1 MB</li>
+          <li>Avg video: ~20–25 MB (10–15 sec)</li>
+        </ul>
       </div>
-      <ul class="bullet-list">
-        <li class="bad">A user in Germany opens the app — Firestore sends Arabic, French &amp; Italian data they will <strong>never see</strong></li>
-        <li class="bad">You are paying for <strong>5× the data</strong> on every single read</li>
-        <li class="bad">Adding a 6th language (e.g., Turkish) requires <strong>manually updating every restaurant &amp; mosque document</strong></li>
-        <li class="bad">Searching restaurants by name is broken — there is no single <code>name</code> field, only <code>name.en_US</code>, <code>name.de_DE</code></li>
-        <li class="bad">Sorting restaurants alphabetically in the user's language is <strong>impossible</strong> in Firestore</li>
-        <li class="good">With a Custom API: adding a new language = add rows to one <code>translations</code> table, zero document updates</li>
-        <li class="good">Search and sort work naturally on single fields</li>
-      </ul>
     </div>
-  </div>
-
-  <!-- Problem 2 -->
-  <div class="problem-card">
-    <div class="problem-card-header">
-      <span class="problem-badge">Problem 2</span>
-      <h3>Location-Based (Geo) Queries</h3>
-    </div>
-    <div class="problem-card-body">
-      <div class="code-compare">
-        <div class="code-block bad">
-          <div class="code-block-label">Current Flutter Code (dashboard_provider.dart)</div>
-          <pre>// Step 1: Fetch ALL restaurants in 200km
-final results = await GeoCollectionReference(colRef)
-  .fetchWithin(
-    center: center,
-    radiusInKm: 200.0, // ← entire 200km radius
-    field: 'geo',
-    geopointFrom: (doc) => doc['geo']['geopoint'],
-  );
-
-// Step 2: Filter isFeatured IN MEMORY
-.where((doc) =>
-  doc.data()?['isFeatured'] == true)
-
-// Step 3: Sort by distance IN MEMORY
-modelsWithDistance.sort(
-  (a, b) => a.value.compareTo(b.value));</pre>
-        </div>
-        <div class="code-block good">
-          <div class="code-block-label">Custom API (PostgreSQL + PostGIS)</div>
-          <pre>SELECT *,
-  ST_Distance(location, user_point)
-    AS distance
-FROM restaurants
-WHERE
-  -- geo filter
-  ST_DWithin(location, user_point, 20000)
-  -- combined filter (impossible in Firestore)
-  AND is_featured = true
-  AND country_code = 'DE'
-  AND lang = 'de'
-ORDER BY distance ASC
--- real server-side pagination
-LIMIT 15 OFFSET 0;</pre>
-        </div>
+    <div class="media-slot">
+      <div class="media-slot-header mosque">Mosque</div>
+      <div class="media-slot-body">
+        <ul>
+          <li>Up to <strong>3 images</strong> <span class="tag-optional">optional</span></li>
+          <li>Up to <strong>1 video</strong> <span class="tag-optional">optional</span></li>
+          <li>Avg image: ~1 MB</li>
+          <li>Avg video: ~20–25 MB (10–15 sec)</li>
+        </ul>
       </div>
-      <ul class="bullet-list">
-        <li class="bad">Firestore <strong>cannot combine</strong> a geo query with a <code>where()</code> filter — this is a hard platform limitation</li>
-        <li class="bad">The app downloads <strong>all restaurants in 200km</strong>, discards non-featured ones in Flutter</li>
-        <li class="bad">Every discarded document is a <strong>paid Firestore read</strong></li>
-        <li class="bad">Pagination is done entirely client-side (fetch all → slice in Flutter)</li>
-        <li class="bad">As data grows, this becomes exponentially more expensive</li>
-        <li class="good">With PostGIS: one query, exact results, no wasted reads, true server-side pagination</li>
-      </ul>
     </div>
-  </div>
-
-  <!-- Problem 3 -->
-  <div class="problem-card">
-    <div class="problem-card-header">
-      <span class="problem-badge">Problem 3</span>
-      <h3>Favorites — N+1 Query Problem</h3>
-    </div>
-    <div class="problem-card-body">
-      <div class="code-compare">
-        <div class="code-block bad">
-          <div class="code-block-label">Current Code — 1 call per favorite</div>
-          <pre>// Step 1: fetch favorite IDs
-final snap = await firestore
-  .collection('users')
-  .doc(userId)
-  .collection('favorites')
-  .get();
-
-// Step 2: loop — 1 Firestore read per item
-for (var doc in snap.docs) {
-  final restaurant = await firestore
-    .collection('restaurants')
-    .doc(doc.id)
-    .get(); // ← separate call each time
-}</pre>
-        </div>
-        <div class="code-block good">
-          <div class="code-block-label">Custom API — always 1 query</div>
-          <pre>SELECT r.*
-FROM restaurants r
-INNER JOIN user_favorites uf
-  ON uf.restaurant_id = r.id
-WHERE uf.user_id = $userId;
-
--- One query. Always.
--- 20 favorites = 1 DB call
--- 200 favorites = 1 DB call
--- 2000 favorites = 1 DB call</pre>
-        </div>
-      </div>
-      <div class="callout warning">
-        <span class="icon">⚠️</span>
-        <p>With 20 favorite restaurants, the app currently makes <strong>21 separate Firestore reads</strong> just to display the favorites screen. At Firebase pricing, this adds up quickly for active users.</p>
+    <div class="media-slot">
+      <div class="media-slot-header admin">Admin</div>
+      <div class="media-slot-body">
+        <ul>
+          <li><strong>Unlimited images</strong></li>
+          <li><strong>Unlimited videos</strong></li>
+          <li>Manages all listings</li>
+          <li>No upload cap enforced</li>
+        </ul>
       </div>
     </div>
   </div>
 
-  <!-- Problem 4 — Querying table -->
-  <div class="sub-title">Problem 4: Querying &amp; Filtering Limitations</div>
+  <div class="callout info">
+    <span class="icon">📌</span>
+    <p><strong>Videos change the cost picture entirely.</strong> A short 10–15 second restaurant video at standard mobile quality is roughly <strong>20–25 MB</strong>. Even at this size, videos are 20–25× larger than a single image — so they will dominate storage and bandwidth costs as the app grows.</p>
+  </div>
+
+  <div class="sub-title">Maximum Media Per Submission</div>
   <div class="table-wrap">
     <table>
       <thead>
         <tr>
-          <th>Query Need</th>
-          <th>Firebase (Firestore)</th>
-          <th>Custom API</th>
+          <th>Place Type</th>
+          <th>Max Images</th>
+          <th>Max Videos</th>
+          <th>Max Size Per Submission</th>
+          <th>All Optional?</th>
         </tr>
       </thead>
       <tbody>
-        <tr><td>Geo + filter combined</td><td class="cell-bad">Not possible</td><td class="cell-good">Trivial (PostGIS)</td></tr>
-        <tr><td>Search by name (full-text)</td><td class="cell-bad">Not possible natively</td><td class="cell-good">Built-in (PostgreSQL FTS)</td></tr>
-        <tr><td>Filter by language-specific field</td><td class="cell-warn">Very awkward</td><td class="cell-good">Natural</td></tr>
-        <tr><td>Sort by translated field</td><td class="cell-bad">Not possible</td><td class="cell-good">Natural</td></tr>
-        <tr><td>Multiple <code>where()</code> on different fields</td><td class="cell-warn">Limited (needs composite index)</td><td class="cell-good">Unlimited</td></tr>
-        <tr><td>Aggregate counts (halal restaurants in city)</td><td class="cell-warn">Cloud Function required</td><td class="cell-good">Single SQL query</td></tr>
+      <tr>
+        <td><strong>Restaurant</strong></td>
+        <td>5 × ~1 MB = ~5 MB</td>
+        <td>2 × ~22 MB = ~44 MB</td>
+        <td class="cell-warn">~49 MB</td>
+        <td class="cell-good">Yes — can be null</td>
+      </tr>
+      <tr>
+        <td><strong>Mosque</strong></td>
+        <td>3 × ~1 MB = ~3 MB</td>
+        <td>1 × ~22 MB = ~22 MB</td>
+        <td class="cell-warn">~25 MB</td>
+        <td class="cell-good">Yes — can be null</td>
+      </tr>
+      <tr>
+        <td><strong>Admin</strong></td>
+        <td>Unlimited</td>
+        <td>Unlimited</td>
+        <td class="cell-bad">No cap</td>
+        <td class="cell-good">Yes — can be null</td>
+      </tr>
       </tbody>
     </table>
   </div>
@@ -550,198 +375,194 @@ WHERE uf.user_id = $userId;
     <span class="num">02</span> Side-by-Side Comparison
   </div>
 
-  <!-- 2.1 Dev & Ops -->
-  <div class="sub-title">2.1 — Development &amp; Operations</div>
+  <div class="sub-title">2.1 — What Each Service Is</div>
   <div class="table-wrap">
     <table>
-      <thead><tr><th>Factor</th><th>Firebase</th><th>Custom API</th></tr></thead>
+      <thead><tr><th>Aspect</th><th>AWS S3</th><th>Cloudinary</th></tr></thead>
       <tbody>
-        <tr><td>Initial setup time</td><td class="cell-good">Hours</td><td class="cell-warn">Days to weeks</td></tr>
-        <tr><td>Backend code to write</td><td class="cell-good">Minimal</td><td class="cell-warn">Full backend required</td></tr>
-        <tr><td>DevOps (server, SSL, CI/CD)</td><td class="cell-good">None — Google manages it</td><td class="cell-warn">Required</td></tr>
-        <tr><td>Monitoring &amp; backups</td><td class="cell-good">Built-in</td><td class="cell-warn">Must be configured</td></tr>
-        <tr><td>Team expertise needed</td><td class="cell-good">Firebase SDK knowledge</td><td class="cell-warn">Backend development skills</td></tr>
+      <tr>
+        <td>What it is</td>
+        <td>Raw file storage — store any file, pay per GB</td>
+        <td>Media management platform — storage + processing</td>
+      </tr>
+      <tr>
+        <td>Best for</td>
+        <td>Storing files cheaply at any scale</td>
+        <td>Apps needing on-the-fly image/video processing</td>
+      </tr>
+      <tr>
+        <td>Image &amp; video processing</td>
+        <td class="cell-bad">Not included</td>
+        <td class="cell-good">Built-in — resize, compress, convert via URL</td>
+      </tr>
+      <tr>
+        <td>Global CDN delivery</td>
+        <td class="cell-warn">Add-on (~$1–5/month extra)</td>
+        <td class="cell-good">Included in all plans</td>
+      </tr>
+      <tr>
+        <td>Pricing model</td>
+        <td class="cell-good">Pay exactly for what you use</td>
+        <td class="cell-warn">Free tier → fixed monthly plans (no in-between)</td>
+      </tr>
       </tbody>
     </table>
   </div>
 
-  <!-- 2.2 Auth -->
-  <div class="sub-title">2.2 — Authentication</div>
+  <div class="sub-title">2.2 — Feature Fit for Islam2Go</div>
   <div class="table-wrap">
     <table>
-      <thead><tr><th>Factor</th><th>Firebase</th><th>Custom API</th></tr></thead>
+      <thead><tr><th>Feature</th><th>S3</th><th>Cloudinary</th><th>Do We Need It?</th></tr></thead>
       <tbody>
-        <tr><td>Google Sign-In</td><td class="cell-good">3 lines of code</td><td class="cell-bad">Complex OAuth implementation</td></tr>
-        <tr><td>Apple Sign-In</td><td class="cell-good">Built-in</td><td class="cell-bad">Complex implementation</td></tr>
-        <tr><td>Facebook Sign-In</td><td class="cell-good">Built-in</td><td class="cell-bad">Custom OAuth flow</td></tr>
-        <tr><td>Email / Password</td><td class="cell-good">Built-in</td><td class="cell-bad">Must build from scratch</td></tr>
-        <tr><td>Token refresh</td><td class="cell-good">Automatic</td><td class="cell-bad">Manual implementation</td></tr>
-        <tr><td><strong>Verdict</strong></td><td class="cell-verdict-firebase">Firebase wins clearly</td><td class="cell-neutral">Significant extra work</td></tr>
-      </tbody>
-    </table>
-  </div>
-  <div class="callout success">
-    <span class="icon">💡</span>
-    <p><strong>Key insight:</strong> Even after migrating data to a custom API, we recommend <strong>keeping Firebase Auth</strong>. The custom API can accept Firebase ID tokens directly — this is a very common hybrid pattern used by large production apps.</p>
-  </div>
-
-  <!-- 2.3 Data Querying -->
-  <div class="sub-title">2.3 — Data Querying</div>
-  <div class="table-wrap">
-    <table>
-      <thead><tr><th>Factor</th><th>Firebase</th><th>Custom API</th></tr></thead>
-      <tbody>
-        <tr><td>Simple CRUD</td><td class="cell-good">Excellent</td><td class="cell-good">Excellent</td></tr>
-        <tr><td>Geo queries with filters</td><td class="cell-bad">Not possible</td><td class="cell-good">Excellent (PostGIS)</td></tr>
-        <tr><td>Full-text search</td><td class="cell-bad">Not possible</td><td class="cell-good">Available (PostgreSQL FTS)</td></tr>
-        <tr><td>Multi-language queries</td><td class="cell-bad">Very difficult</td><td class="cell-good">Natural</td></tr>
-        <tr><td>Complex joins</td><td class="cell-bad">Not supported</td><td class="cell-good">Native SQL</td></tr>
-        <tr><td>Server-side pagination</td><td class="cell-warn">Limited (cursor-based only)</td><td class="cell-good">Full control</td></tr>
-        <tr><td><strong>Verdict</strong></td><td class="cell-neutral">Limited</td><td class="cell-verdict-api">Custom API wins clearly</td></tr>
-      </tbody>
-    </table>
-  </div>
-
-  <!-- 2.4 Multi-Language -->
-  <div class="sub-title">2.4 — Multi-Language Support</div>
-  <div class="table-wrap">
-    <table>
-      <thead><tr><th>Factor</th><th>Firebase</th><th>Custom API</th></tr></thead>
-      <tbody>
-        <tr><td>Current approach</td><td class="cell-bad">All languages in every document</td><td class="cell-good">Separate translations table</td></tr>
-        <tr><td>Read cost per user</td><td class="cell-bad">Pays for all 5 languages</td><td class="cell-good">Pays for 1 language</td></tr>
-        <tr><td>Adding a new language</td><td class="cell-bad">Update every document in DB</td><td class="cell-good">Add rows to translations table</td></tr>
-        <tr><td>Searching by localized name</td><td class="cell-bad">Broken</td><td class="cell-good">Works naturally</td></tr>
-        <tr><td>Sorting by localized field</td><td class="cell-bad">Impossible</td><td class="cell-good">Works naturally</td></tr>
-        <tr><td><strong>Verdict</strong></td><td class="cell-verdict-firebase">Broken at scale</td><td class="cell-verdict-api">Custom API wins clearly</td></tr>
+      <tr>
+        <td>Store &amp; serve images</td>
+        <td class="cell-good">Yes</td>
+        <td class="cell-good">Yes</td>
+        <td class="cell-good">Yes — core need</td>
+      </tr>
+      <tr>
+        <td>Store &amp; serve videos</td>
+        <td class="cell-good">Yes — any format</td>
+        <td class="cell-good">Yes</td>
+        <td class="cell-good">Yes — core need</td>
+      </tr>
+      <tr>
+        <td>Fast global delivery (CDN)</td>
+        <td class="cell-warn">Available as add-on</td>
+        <td class="cell-good">Built-in</td>
+        <td class="cell-good">Yes — important for video</td>
+      </tr>
+      <tr>
+        <td>Automatic image resizing</td>
+        <td class="cell-bad">Not available</td>
+        <td class="cell-good">Yes — via URL params</td>
+        <td class="cell-bad">Not currently needed</td>
+      </tr>
+      <tr>
+        <td>Automatic video compression</td>
+        <td class="cell-bad">Not available</td>
+        <td class="cell-good">Yes</td>
+        <td class="cell-warn">Nice to have</td>
+      </tr>
+      <tr>
+        <td>Auto-generate video thumbnails</td>
+        <td class="cell-bad">Not available</td>
+        <td class="cell-good">Yes</td>
+        <td class="cell-warn">Nice to have</td>
+      </tr>
+      <tr>
+        <td>Admin unlimited uploads</td>
+        <td class="cell-good">Fully supported — linear cost</td>
+        <td class="cell-warn">Can hit plan limits unexpectedly</td>
+        <td class="cell-good">Yes — required</td>
+      </tr>
       </tbody>
     </table>
   </div>
 
-  <!-- 2.5 Cost -->
-  <div class="sub-title">2.5 — Cost at Scale</div>
+  <div class="sub-title">2.3 — Cost at Every Growth Stage</div>
+  <p style="font-size:13px; color:var(--gray-600); margin-bottom:12px;">Assumptions: average image ~1 MB, average video ~22 MB (10–15 sec), each file viewed ~8 times/month on average.</p>
   <div class="table-wrap">
     <table class="cost-table">
-      <thead><tr><th>Daily Reads</th><th>Firebase Firestore Cost</th><th>Custom API (VPS) Cost</th></tr></thead>
+      <thead>
+        <tr>
+          <th>Growth Stage</th>
+          <th>Approx. Storage</th>
+          <th>Monthly Bandwidth</th>
+          <th>S3 + CDN Cost</th>
+          <th>Cloudinary Cost</th>
+        </tr>
+      </thead>
       <tbody>
-        <tr><td>Small (&lt; 50k / day)</td><td class="cell-good">Free (Spark plan)</td><td class="cell-warn">~$20–40 / month</td></tr>
-        <tr><td>Medium (500k / day)</td><td class="cell-warn">~$30–50 / month</td><td class="cell-good">~$20–40 / month</td></tr>
-        <tr><td>Large (5M / day)</td><td class="cell-bad">~$300–500 / month</td><td class="cell-good">~$40–80 / month</td></tr>
-        <tr><td>Very Large (50M / day)</td><td class="cell-bad">~$3,000–5,000 / month</td><td class="cell-good">~$100–200 / month</td></tr>
+      <tr>
+        <td><strong>Launch</strong><br><small style="color:var(--gray-400)">~50 places, low video adoption</small></td>
+        <td>~0.5 GB</td>
+        <td>~4 GB</td>
+        <td class="cell-good">~$1/mo</td>
+        <td class="cell-good">Free</td>
+      </tr>
+      <tr>
+        <td><strong>Early Growth</strong><br><small style="color:var(--gray-400)">~300 places, 30% upload videos</small></td>
+        <td>~3 GB</td>
+        <td>~24 GB</td>
+        <td class="cell-good">~$3/mo</td>
+        <td class="cell-good">Free (near bandwidth limit)</td>
+      </tr>
+      <tr>
+        <td><strong>Hits Cliff</strong><br><small style="color:var(--gray-400)">~500 places, 40% upload videos</small></td>
+        <td>~8 GB</td>
+        <td>~64 GB</td>
+        <td class="cell-good">~$7/mo</td>
+        <td class="cell-bad">$99/mo — plan jump</td>
+      </tr>
+      <tr>
+        <td><strong>Growth</strong><br><small style="color:var(--gray-400)">~2,000 places, 40% upload videos</small></td>
+        <td>~22 GB</td>
+        <td>~176 GB</td>
+        <td class="cell-good">~$18/mo</td>
+        <td class="cell-bad">$99–249/mo</td>
+      </tr>
+      <tr>
+        <td><strong>Scale</strong><br><small style="color:var(--gray-400)">~10,000 places, 50% upload videos</small></td>
+        <td>~115 GB</td>
+        <td>~920 GB</td>
+        <td class="cell-good">~$90/mo</td>
+        <td class="cell-bad">$249–599/mo</td>
+      </tr>
       </tbody>
     </table>
-  </div>
-  <div class="callout warning">
-    <span class="icon">⚠️</span>
-    <p>The current geo query approach (fetching all documents in 200km to filter just 5 featured restaurants) <strong>multiplies Firestore read costs significantly</strong>. Fixing this alone on Firebase would require restructuring the data model anyway.</p>
   </div>
 
-  <!-- 2.6 File Storage -->
-  <div class="sub-title">2.6 — File Storage</div>
-  <div class="table-wrap">
-    <table>
-      <thead><tr><th>Factor</th><th>Firebase Storage</th><th>Custom API + Cloud Storage</th></tr></thead>
-      <tbody>
-        <tr><td>Setup</td><td class="cell-good">Zero config</td><td class="cell-warn">Requires setup (S3, Cloudflare R2, etc.)</td></tr>
-        <tr><td>Cost</td><td class="cell-warn">Moderate</td><td class="cell-good">Cloudflare R2 free up to 10GB</td></tr>
-        <tr><td>CDN</td><td class="cell-warn">Not included</td><td class="cell-good">Can add Cloudflare CDN</td></tr>
-        <tr><td>Access control</td><td class="cell-warn">Firebase rules</td><td class="cell-good">Custom logic</td></tr>
-        <tr><td><strong>Verdict</strong></td><td class="cell-verdict-firebase">Firebase is simpler</td><td class="cell-verdict-api">More flexible, potentially cheaper</td></tr>
-      </tbody>
-    </table>
+  <div class="callout warning">
+    <span class="icon">⚠️</span>
+    <p><strong>Cloudinary's pricing cliff with videos:</strong> With shorter videos (10–15 sec, ~22 MB each), the free 25 GB tier runs out after roughly <strong>~400 fully-loaded restaurant submissions</strong> (2 videos + 5 images each). After that, the cost jumps immediately to <strong>$99/month</strong> — there is no $20 or $50 plan in between.</p>
   </div>
 
   <!-- ══════════════════════════════════════════ SECTION 3 -->
   <div class="section-title">
-    <span class="num">03</span> Migration Options
+    <span class="num">03</span> Options
   </div>
 
   <div class="options-grid">
 
-    <!-- Option A -->
     <div class="option-card recommended">
       <div class="option-header a">
-        <span>Option A — Full Migration</span>
+        <span>Option A — AWS S3 + CDN</span>
         <span class="rec-badge">Recommended</span>
       </div>
       <div class="option-body">
-        <p>Migrate data storage and all business logic to a custom REST API. <strong>Keep Firebase Auth.</strong></p>
-        <div class="arch-box">
-<span class="hl">Flutter App</span>
-    │
-    ├── <span class="hl">Firebase Auth</span> <span class="dim">(keep)</span>
-    │
-    └── <span class="hl">Custom REST API</span>
-          ├── POST /auth/verify
-          ├── GET  /restaurants
-          ├── GET  /mosques
-          ├── POST /favorites
-          └── GET  /user/profile
-                │
-                └── <span class="hl">PostgreSQL + PostGIS</span>
-                      ├── restaurants
-                      ├── mosques
-                      ├── translations
-                      ├── users
-                      └── favorites
-        </div>
+        <p>Store all images and videos in S3. Add a CDN layer on top for fast global delivery — important for smooth video playback on mobile.</p>
         <ul class="bullet-list">
-          <li class="good">Solves all current problems</li>
-          <li class="good">Scales to any user count</li>
-          <li class="good">Full-text search, real geo queries</li>
-          <li class="bad">Highest upfront investment</li>
+          <li class="good">Pay exactly for what you use — no pricing cliff</li>
+          <li class="good">Admin unlimited uploads scale linearly with no surprises</li>
+          <li class="good">CDN can be added for ~$1–5/month — same delivery speed as Cloudinary</li>
+          <li class="good">At 2,000 places: ~$47/month vs Cloudinary's $249/month</li>
+          <li class="bad">No automatic video compression — users upload raw files</li>
+          <li class="bad">Slightly more initial setup required</li>
         </ul>
         <div class="option-meta">
-          <span class="meta-pill effort-high">Effort: 6–10 weeks</span>
-          <span class="meta-pill effort-low">Outcome: All problems solved</span>
+          <span class="meta-pill effort-medium">Setup: 1–2 days</span>
+          <span class="meta-pill effort-low">Cost: linear, ~$2–250/month</span>
         </div>
       </div>
     </div>
 
-    <!-- Option B -->
     <div class="option-card">
-      <div class="option-header b">Option B — Hybrid Fix</div>
+      <div class="option-header b">Option B — Cloudinary</div>
       <div class="option-body">
-        <p>Fix the worst Firebase problems without a full migration.</p>
+        <p>Use Cloudinary for storage, delivery, and optional on-the-fly processing of images and videos.</p>
         <ul class="bullet-list">
-          <li>Fix language storage — use translation keys in documents</li>
-          <li>Fix favorites N+1 — use Firestore batch reads</li>
-          <li>Move geo filtering to a Cloud Function</li>
-        </ul>
-        <ul class="bullet-list" style="margin-top:10px">
-          <li class="good">Faster to implement</li>
-          <li class="bad">Geo query limitations remain</li>
-          <li class="bad">Still on Firebase pricing model</li>
+          <li class="good">Generous free tier — 25 GB storage &amp; bandwidth</li>
+          <li class="good">Built-in CDN with no extra configuration</li>
+          <li class="good">Automatic video compression and thumbnail generation</li>
+          <li class="bad">Free tier runs out after ~36 fully-loaded restaurant submissions</li>
+          <li class="bad">Jumps to <strong>$99/month</strong> with no mid-tier option</li>
+          <li class="bad">Admin unlimited uploads can hit plan limits unexpectedly</li>
+          <li class="bad">At 2,000 places: $249/month vs S3's ~$47/month</li>
         </ul>
         <div class="option-meta">
-          <span class="meta-pill effort-medium">Effort: 2–3 weeks</span>
-          <span class="meta-pill effort-medium">Outcome: Partial fix</span>
-        </div>
-      </div>
-    </div>
-
-    <!-- Option C -->
-    <div class="option-card">
-      <div class="option-header c">Option C — Fix Data Model Only</div>
-      <div class="option-body">
-        <p>Stay on Firebase. Restructure documents to use translation keys.</p>
-        <div class="arch-box" style="font-size:12px">
-<span class="dim">// Before</span>
-restaurant: { alcohol: { en_US: "...", de_DE: "..." } }
-
-<span class="dim">// After</span>
-restaurant: { alcoholKey: <span class="hl">"no_alcohol"</span> }
-translations/en_US: { <span class="hl">no_alcohol</span>: "No Alcohol" }
-translations/de_DE: { <span class="hl">no_alcohol</span>: "Kein Alkohol" }
-        </div>
-        <ul class="bullet-list">
-          <li class="good">Fixes language cost &amp; maintainability</li>
-          <li class="bad">Geo query limitations remain</li>
-          <li class="bad">Requires data migration of all documents</li>
-        </ul>
-        <div class="option-meta">
-          <span class="meta-pill effort-medium">Effort: 2–3 weeks</span>
-          <span class="meta-pill effort-medium">Outcome: Language fixed only</span>
+          <span class="meta-pill effort-low">Setup: &lt;1 day</span>
+          <span class="meta-pill effort-high">Cost: $0 then $99–$599+/month</span>
         </div>
       </div>
     </div>
@@ -755,35 +576,85 @@ translations/de_DE: { <span class="hl">no_alcohol</span>: "Kein Alkohol" }
 
   <div class="table-wrap">
     <table>
-      <thead><tr><th>Priority</th><th>Problem</th><th>Recommended Fix</th></tr></thead>
+      <thead><tr><th>Factor</th><th>AWS S3 + CDN</th><th>Cloudinary</th><th>Winner</th></tr></thead>
       <tbody>
-        <tr><td class="priority-critical">Critical</td><td>Multi-language data bloat</td><td>Option A or C</td></tr>
-        <tr><td class="priority-high">High</td><td>Geo query + filter limitation</td><td>Option A only</td></tr>
-        <tr><td class="priority-high">High</td><td>Favorites N+1 reads</td><td>Option A or B</td></tr>
-        <tr><td class="priority-medium">Medium</td><td>Scaling read costs</td><td>Option A</td></tr>
-        <tr><td class="priority-low">Low</td><td>Authentication</td><td>Keep Firebase Auth regardless</td></tr>
+      <tr>
+        <td>Cost at scale (with videos)</td>
+        <td>Linear — scales with usage</td>
+        <td>Jumps to $99/mo after 25 GB</td>
+        <td class="cell-verdict-s3">S3</td>
+      </tr>
+      <tr>
+        <td>Free tier</td>
+        <td>12-month free tier (AWS), then pay-as-you-go</td>
+        <td>25 GB free forever</td>
+        <td class="cell-verdict-cloudinary">Cloudinary</td>
+      </tr>
+      <tr>
+        <td>Video storage &amp; playback</td>
+        <td>Full support</td>
+        <td>Full support</td>
+        <td class="cell-neutral">Tie</td>
+      </tr>
+      <tr>
+        <td>Video compression</td>
+        <td>Not built-in</td>
+        <td>Built-in</td>
+        <td class="cell-verdict-cloudinary">Cloudinary</td>
+      </tr>
+      <tr>
+        <td>Global CDN for video</td>
+        <td>Available as add-on</td>
+        <td>Built-in</td>
+        <td class="cell-verdict-cloudinary">Cloudinary</td>
+      </tr>
+      <tr>
+        <td>Admin unlimited uploads</td>
+        <td>No limit — linear cost</td>
+        <td>Can hit plan caps unexpectedly</td>
+        <td class="cell-verdict-s3">S3</td>
+      </tr>
+      <tr>
+        <td>Long-term cost predictability</td>
+        <td>Fully predictable</td>
+        <td>Unpredictable plan jumps</td>
+        <td class="cell-verdict-s3">S3</td>
+      </tr>
+      <tr>
+        <td>Cost at 2,000 places</td>
+        <td class="cell-good">~$18/month</td>
+        <td class="cell-bad">$99–249/month</td>
+        <td class="cell-verdict-s3">S3 — 5–10× cheaper</td>
+      </tr>
       </tbody>
     </table>
   </div>
 
   <div class="final-rec">
-    <h2>Our Recommendation: Option A — Full Migration</h2>
+    <h2>Our Recommendation: AWS S3 + CDN</h2>
     <p>
-      The language storage problem and geo query limitations are <strong>architectural issues that cannot be cleanly solved within Firestore's constraints</strong>.
-      A PostgreSQL backend with PostGIS resolves both completely, enables real full-text search functionality,
-      and reduces costs significantly as the user base grows.
+      With videos now part of the media plan, storage and bandwidth costs grow fast — and that is exactly where
+      S3's pay-as-you-go model wins. Cloudinary's free tier (<strong>25 GB total</strong>) is consumed after
+      roughly <strong>~400 fully-loaded restaurant submissions</strong>. After that, the cost jumps directly to
+      $99/month with no smaller plan available.
     </p>
     <p>
-      <strong>Firebase Auth should be retained in all scenarios</strong> — it handles Google, Apple, and Facebook
-      sign-in with essentially zero code and is one of Firebase's genuine strengths. The custom API can
-      validate Firebase ID tokens directly, making this a clean and well-proven hybrid architecture.
+      S3 paired with a CDN delivers the same fast, global media performance as Cloudinary — including smooth
+      video playback on mobile — at a fraction of the price. At 2,000 places, S3 costs roughly
+      <strong>$18/month</strong> compared to Cloudinary's <strong>$99–249/month</strong>. That is a
+      <strong>5–10× cost difference</strong> for identical results.
+    </p>
+    <p>
+      Since all media is optional, the app only uploads when a user actually selects a file —
+      and stores nothing when they don't. <strong>Admin unlimited uploads are fully supported</strong>
+      with no risk of surprise plan upgrades.
     </p>
   </div>
 
 </div>
 
 <footer>
-  Prepared for Islam2Go &nbsp;·&nbsp; March 2026 &nbsp;·&nbsp; Confidential
+  Prepared for Islam2Go &nbsp;·&nbsp; April 2026 &nbsp;·&nbsp; Confidential
 </footer>
 
 </body>
